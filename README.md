@@ -1,143 +1,188 @@
 # Which quantum-like constraints survive disorder averaging?
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22948242.svg)](https://doi.org/10.5281/zenodo.22948242)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22948241.svg)](https://doi.org/10.5281/zenodo.22948241)
 
-Code and derived data for:
+Code, derived data, numerical witnesses, and figure-generation scripts for:
 
-> R. J. Brunner, *Which quantum-like constraints survive disorder averaging? Reciprocity and observability in heterogeneous populations* (manuscript submitted to Physical Review E, 2026).
+> R. J. Brunner, *Which quantum-like constraints survive disorder averaging? Reciprocity and representability in question-order models* (manuscript dated October 21, 2026; prepared for submission to *Physical Review E*).
 
-## Release v1.3.1
+**Current manuscript:** October 21, 2026 (main text and Supplemental Material). **Cited archive:** release v1.3.2. The instructions immediately below refer to this manuscript. Earlier release notes, including references to superseded analyses, are retained under **Historical release notes**.
 
-v1.3.1 is the release cited by the submitted manuscript. Relative to v1.3 (commit d039657) it corrects the CITATION.cff schema field (`cff-version: 1.2.0`; software `version: 1.3.1`) and labels the superseded bootstrap block that `simulation/aggregate.py` prints. There are no changes to code logic, data or results.
+## October 21 reproduction workflow (release v1.3.2)
 
-## Release v1.3
+Run commands from the repository root unless a `cd` command changes directories. Install dependencies first:
 
-v1.3 accompanies revision 5 of the manuscript. It supersedes v1.2 (commit d879cc9) in these respects:
-- **Threshold intervals.** They now come from a seed-block bootstrap (`simulation/seed_block_bootstrap.py`), which respects the common population seeds across dispersions. The within-dispersion bootstraps are superseded.
-- **Calibration.** `simulation/calibration_decomposition.py` decomposes the calibration loss at the selected node and counts the timing residuals. `simulation/comparator_scores.py` reproduces all five Table S1 losses at their selected nodes, from `simulation/calibration_records/`.
-- **Finite start.** `simulation/start_check.py` documents the cutoff dependence.
-- **Power benchmark.** `code/power_validation.py` computes the analytic benchmark from quadrature population moments; the survey draws are unchanged.
-- **Witness checker.** `code/v2/verify_witnesses.py` exits with status 1 unless all 73 witnesses are found and pass.
-- **Documentation.** Corrected: the 216-cell sweep, the sweep range, the 12-agent state-update check, the solver docstrings, and defaults for `diag_g2_readout.py`.
-
-Additional checks, from `simulation/`: `python seed_block_bootstrap.py` (seconds), `python calibration_decomposition.py` (about 30 s), `python start_check.py` (seconds). Logs: `verification/rev5_checks.log`.
-
-## Release v1.2
-
-v1.2 accompanies revision 3 of the manuscript (paper and Supplemental Material dated September 25, 2026). It adds per-dataset proof files for the empirical result, and scripts for the three checks added in that revision.
-
-### Quick verification (under two minutes)
-
+```sh
+python -m pip install -r requirements.txt
 ```
-pip install -r requirements.txt
+
+### Fast checks: saved witnesses and principal numerical results
+
+```sh
 cd code/v2
-python verify_witnesses.py        # < 1 s: checks all 73 proof files independently of the fitting code
-python endpoint_check.py          # seconds: Supplement S2 endpoint argument
-python disk_check.py              # seconds: Eq. (19) and the radii in Fig. 1
-python jordan_check.py            # about 4 min (longer on slow machines): Theorem 4, numerical check
+python verify_witnesses.py
+python disk_check.py
+python implied_covariances.py
+cd ../..
+python simulation/smoke_test.py
 ```
 
-Expected output: `73 witnesses checked; failures: 0; largest 2(l_QQ - l_cand) = 4.55e-13`; endpoints −0.0890, −0.1978, −0.3595 and two equal values −0.286239; largest dataset radius 0.872 and counterexample 2.43; Λ ≤ 1.2e-10 for all higher-dimensional respondents and about 1.6e5 for the control.
+`verify_witnesses.py` independently checks all **73** saved feasible-mixture witnesses without calling the fitting code. The principal empirical analysis retains **72** datasets. The additional witness is **dataset 73, the Rose–Jackson Gallup pair**, excluded because its published moments and QQ statistic are inconsistent; its witness is retained to document that its projective likelihood also equals the QQ-constrained likelihood. **Dataset 72** is the abortion pair, evaluated from the published Schuman, Presser, and Ludwig table rather than the exchanged moments. See manuscript Sec. V and Supplemental Secs. S2–S3.
 
-### Full reproduction
+The archived witness check reports 73 witnesses, zero failures, and largest bound `2(l_QQ - l_cand) = 4.55e-13`, below `1e-9`. The disk check reports largest survey radius approximately 0.872 and counterexample radius approximately 2.43. The implied-covariance check supports the reported medians and the count of 62 of 72 datasets. These are checks against the archived evidence; they are not independent reconstruction of the original published survey moments.
 
-```
-cd code && python parse_s1.py path/to/S1.pdf && python recover_n.py     # tables and sample sizes (optional; outputs are stored)
-cd v2
-python make_witnesses.py          # about 1 min: rebuilds the 73 proof files
-python run_exact.py               # about 1 min: Lambda for every dataset
-python schuman_fit.py             # about 1 min: abortion pair, published table and exchanged moments
-python check_coding.py            # about 2 min: coding robustness (Sec. V)
-python implied_covariances.py     # seconds: implied covariances and detectability counts (Sec. V)
-python fit_definedness.py         # about 1 min: 50% point of the threshold statistic (Sec. VI, Supplement S4)
-python order_weight_check.py      # about 2 min: insensitivity to relative order sizes (Sec. V)
-cd ../../simulation && python smoke_test.py && python calibration_example.py && python aggregate.py && cd ../code/v2   # about 1 min: dynamical checks (Sec. VI, Supp. S3-S4)
-cd .. && python power_validation.py && cd v2   # a few min: Monte Carlo check of Eq. (22) (Sec. IV.C)
-cd .. && python make_fig_hull.py && python make_figs.py                 # all figures
+**Optional, slower numerical check:**
+
+```sh
+cd code/v2
+python jordan_check.py
+cd ../..
 ```
 
-No step uses random numbers except `jordan_check.py` (seed 11), `disk_check.py` (seed 3), `fit_definedness.py` (seed 7) and the stored bootstrap record, whose seeds are in the file names.
+`jordan_check.py` tests the higher-dimensional projective construction numerically (manuscript Theorem 4). It can take several minutes; it is **not** included in a claimed under-two-minute workflow.
 
-### Proof files (`data/region_test_v2/witnesses/`)
+### Recompute the empirical likelihood results (manuscript Sec. V)
 
-One JSON file per dataset. Each holds:
-- the adopted counts, with their source (published moments; for dataset 72, Schuman et al. 1981, Table 2);
-- a mixture of at most six qubit respondent types (q, r, c) with weights;
-- the cell probabilities the mixture implies;
-- the closed-form QQ log-likelihood, the mixture's log-likelihood, and the resulting bound 0 ≤ Λ ≤ 2(ℓ_QQ − ℓ_cand).
+```sh
+cd code/v2
+python make_witnesses.py
+python run_exact.py
+python schuman_fit.py
+python check_coding.py
+python implied_covariances.py
+python order_weight_check.py
+cd ../..
+```
 
-`verify_witnesses.py` rechecks every file using numpy alone. The mixtures come from Frank–Wolfe with away steps, reduced to at most six types by a vertex of the feasible-weight polytope (Carathéodory), which leaves the moment vector unchanged.
+These commands rebuild the witness archive and likelihood results, examine the published-table versus exchanged-moment reading of the abortion pair, check coding plausibility, compute implied covariances, and test the 144 extreme relative-order-weight fits. The fitting oracle uses a grid and local refinement; it does **not** provide a global optimization error bound. For the zero results, the independent feasible-mixture checker supplies the decisive bound `0 <= Lambda <= 2(l_QQ - l_cand)` (Supplemental Sec. S2). Nonzero Lambda values are numerical estimates.
 
-### Which file supports which claim
+The scripts normally use the archived reconstructed tables. To reconstruct the source moments and inferred sample sizes anew, obtain Supplementary Information S1 of Dzhafarov, Zhang, and Kujala (2016) separately; that source PDF is not redistributed:
 
-| claim | location | files |
+```sh
+cd code
+python parse_s1.py path/to/S1.pdf
+python recover_n.py
+cd ..
+```
+
+`parse_s1.py` requires `pdftotext` from Poppler. The reconstruction is optional for executing the stored-data likelihood workflow. The recovered sample sizes are approximate pseudo-count inputs, except for the abortion pair taken from the published table; see manuscript Sec. V.A.
+
+### Finite-sample power (manuscript Sec. IV)
+
+```sh
+python code/power_validation.py
+python code/check_detectability.py
+```
+
+These scripts check the sampling-variance and power calculations in **Eqs. (20)–(23)**, including the Monte Carlo validation of the power boundary in Eq. (23). The full Monte Carlo runs may take longer than the fast checks. Stored outputs are included in the archive.
+
+### Dynamics and threshold statistic (manuscript Sec. VI; Supplemental Sec. S1)
+
+```sh
+python simulation/smoke_test.py
+python simulation/start_check.py
+python simulation/aggregate.py
+python simulation/seed_block_bootstrap.py
+```
+
+`simulation/smoke_test.py` reruns selected dynamical calculations; `start_check.py` checks sensitivity to the finite start; `aggregate.py` rebuilds summary tables from the stored simulation outputs; and `seed_block_bootstrap.py` computes the **current** threshold confidence intervals by resampling the same population seeds jointly across dispersions and detectors. The archived stochastic trajectories live under `simulation/outputs/` and `simulation/s3/`, with figure-ready summaries in `data/cs_simulation/`. Rebuilding summaries is not the same as rerunning all underlying population simulations.
+
+**Do not use** the within-dispersion bootstrap output printed by `simulation/aggregate.py` or `code/v2/fit_definedness.py` as the October 21 confidence intervals. Those intervals were superseded by the seed-block bootstrap. The latter is the method described in Supplemental Sec. S1.
+
+### Regenerate the current figures
+
+```sh
+python code/make_fig_hull.py
+python code/make_figs.py
+```
+
+| Current figure | Content | Primary reproduction path |
 |---|---|---|
-| Λ = 0 for all 72 datasets (and Rose–Jackson) | Sec. V, Fig. 3 | `witnesses/`, `verify_witnesses.py`, `make_witnesses.py`, `run_exact.py` |
-| abortion pair from the published table; exchanged-moment value 9.39 | Sec. V | `schuman_fit.py`, `bootstrap_published_moments/` |
-| coding robustness (order effects, exchanged reading) | Sec. V | `check_coding.py`, `order_effect_plausibility.csv`, `swapped_stage*.csv` |
-| implied covariances, 62 of 72 detectable | Sec. V | `implied_covariances.py`, `implied_covariances.csv` |
-| disk bound, radii in Fig. 1 | Sec. III, Eq. (19), Fig. 1 | `disk_check.py`, `make_fig_hull.py` |
-| Theorem 4, numerical check | Sec. III | `jordan_check.py` |
-| endpoint depends on c_β c′_γ only | Supplement S2 | `endpoint_check.py` |
-| insensitivity to relative order sizes (144 fits) | Sec. V.A | `order_weight_check.py`, `order_weight_check.csv` |
-| power validation (75 cells) | Sec. IV.C | `code/power_validation.py`, `data/power_validation.csv` |
-| second power check (clipped normal) | Sec. IV.C | `code/check_detectability.py`, its saved output |
-| threshold 50% points and intervals | Sec. VI, Supplement S4 | points: `simulation/aggregate.py`; intervals and the detector difference: `simulation/seed_block_bootstrap.py` (seed-block resampling). The within-dispersion bootstraps in `aggregate.py` and `code/v2/fit_definedness.py` are superseded. |
-| dynamical simulations, calibration, rival offset | Sec. VI, Supplement S3 | `simulation/` (see `simulation/PAPER1_MAP.md`; smoke test, calibration example, aggregation) |
-| figures 2–5, S1 | Secs. IV–VI | `make_figs.py`, `data/cs_simulation/` |
+| Fig. 1 | Representability disk and survey moments | `code/make_fig_hull.py`; `code/v2/disk_check.py` |
+| Fig. 2 | Detectability and power boundaries | `code/make_figs.py`; `code/power_validation.py` |
+| Fig. 3 | Pooled reciprocity against disorder and readout field | `code/make_figs.py`; `data/cs_simulation/` |
+| Fig. 4 | Undershoot and convolution smoothing | `code/make_figs.py`; `data/cs_simulation/` |
+| Supplemental Fig. S1 | Threshold-definedness fractions and Wilson intervals | `code/make_figs.py`; `data/cs_simulation/`; `simulation/seed_block_bootstrap.py` for confidence intervals on fitted thresholds |
+| Supplemental Fig. S2 | Projective-versus-QQ likelihood ratios | `code/make_figs.py`; `data/region_test_v2/`; `code/v2/verify_witnesses.py` |
 
-The full dynamical simulations of Sec. VI were not rerun for v1.2. Their stored archives are in `simulation/outputs/` and `simulation/s3/`. `simulation/aggregate.py` rebuilds every summary table from those archives, `simulation/smoke_test.py` reruns selected trajectories, and `simulation/calibration_example.py` reevaluates the calibration at its best node. `data/cs_simulation/` holds copies of the rebuilt tables, whose only change from v1.1 is the corrected phase-scrambling column.
+Figure scripts primarily render **archived derived data**. Successful figure regeneration does not by itself rerun the full underlying Monte Carlo experiments.
 
-## Release v1.1
+### Claim-to-code map for the October 21 manuscript
 
-v1.1 accompanies the submitted manuscript. It supersedes the v1.0 region test in three ways:
+| Claim or check | Manuscript / supplement | Files |
+|---|---|---|
+| QQ versus projective likelihood: 72 retained datasets, plus excluded Rose–Jackson | Sec. V; Supplemental Secs. S2–S3, Fig. S2 | `data/region_test_v2/witnesses/`; `code/v2/verify_witnesses.py`; `code/v2/make_witnesses.py`; `code/v2/run_exact.py` |
+| Abortion pair, published table and exchanged-moment alternative | Sec. V | `code/v2/schuman_fit.py`; `data/region_test_v2/` |
+| Coding robustness and implied order effects | Sec. V | `code/v2/check_coding.py`; `data/region_test_v2/` |
+| Implied covariances and 62/72 detectable comparisons | Sec. V | `code/v2/implied_covariances.py`; `data/region_test_v2/` |
+| Projective disk, counterexample, and survey radii | Sec. III, Eq. (19), Fig. 1 | `code/v2/disk_check.py`; `code/make_fig_hull.py` |
+| Higher-dimensional projective numerical check | Sec. III, Theorem 4 | `code/v2/jordan_check.py` |
+| Relative order-size robustness: 144 fits | Sec. V.A | `code/v2/order_weight_check.py`; `data/region_test_v2/` |
+| Power boundary and Monte Carlo checks | Sec. IV, Eqs. (20)–(23), Fig. 2 | `code/power_validation.py`; `code/check_detectability.py`; `data/power_validation.csv` |
+| Reciprocity under offset disorder | Sec. VI.B, Fig. 3 | `simulation/`; `data/cs_simulation/`; `code/make_figs.py` |
+| Transient smoothing and undershoot | Sec. VI.C, Fig. 4 | `simulation/`; `data/cs_simulation/`; `code/make_figs.py` |
+| Threshold fractions, 50% points, and seed-block intervals | Sec. VI.C; Supplemental Sec. S1, Fig. S1 | `simulation/aggregate.py`; `simulation/seed_block_bootstrap.py`; `data/cs_simulation/` |
 
-- **Solver.** The likelihood-ratio statistic Λ = 2(ℓ_QQ − ℓ_P) is computed with a linear oracle for the qubit moment set, and every fit is certified by its Frank–Wolfe duality gap. v1.0 used a sampled oracle whose small positive Λ values were optimizer residue.
-- **Abortion pair from its published table.** Dataset 72 is taken from Schuman, Presser and Ludwig (1981), Table 2, because two of its published moments are exchanged relative to the definition of Dzhafarov, Zhang and Kujala (2016).
-- **Robustness to the coding question.** A check of every row under the exchanged reading of the moments.
+### Proof-file format
 
-The v1.0 scripts and results remain in `code/` and `data/region_test/` as the record of that analysis.
+`data/region_test_v2/witnesses/` contains one JSON file per dataset. Each records the adopted counts and source, at most six qubit respondent types `(q, r, c)` and their weights, implied cell probabilities, the closed-form QQ log-likelihood, the mixture log-likelihood, and the resulting upper bound on Lambda. `code/v2/verify_witnesses.py` validates these quantities independently of the fitting routine. See Supplemental Sec. S2 for the witness construction and the limits of the numerical oracle.
 
-**Result:** Λ = 0 for all 72 datasets (and for the excluded Rose–Jackson pair).
+## Repository contents
 
-> **Superseded in v1.2.** The v1.1 descriptions of an "exact" oracle and "certified" fits overstated the guarantee: the oracle is a grid with local refinement. From v1.2 the zero results rest on saved feasible-mixture witnesses checked by `code/v2/verify_witnesses.py`; nonzero values are numerical estimates.
-
-## Contents
-
-| path | what it is |
+| Path | Description |
 |---|---|
-| `code/v2/region_exact.py` | linear oracle (grid plus refinement), QQ-constrained and projective-class maximum likelihoods, Λ |
-| `code/v2/boundary_fit.py` | direct mixture fit for optima on the hull boundary |
-| `code/v2/common.py` | table reconstruction from the published moments; Schuman et al. counts |
-| `code/v2/run_exact.py` | Λ for every dataset (about one minute) |
-| `code/v2/schuman_fit.py` | dataset 72 from the published table and from the exchanged moments |
-| `code/v2/check_coding.py` | implied order effects and Λ under the exchanged reading |
-| `code/v2/implied_covariances.py` | observed reciprocity differences and implied covariances for the 72 datasets |
-| `code/v2/fit_definedness.py` | logistic 50% point of the threshold statistic with bootstrap interval |
-| `code/v2/boot_published_moments.py` | record: bootstrap of dataset 72 read from its exchanged moments |
-| `code/make_fig_hull.py`, `code/make_figs.py` | regenerate all figures in `figures/` |
-| `code/check_detectability.py` | independent Monte Carlo check of the power boundary, with saved output |
-| `code/parse_s1.py`, `code/recover_n.py` | reconstruction of the tables and recovery of sample sizes (used by v1.0 and v1.1) |
-| `data/region_test_v2/` | v1.1 and v1.2 results: Λ, witnesses, coding check, order-weight check, implied covariances, bootstrap record |
-| `data/cs_simulation/` | copies of the summary tables rebuilt by `simulation/aggregate.py`, used by the figure scripts |
-| `docs/` | the analysis plans; v2 was written before the test reported in the paper was run |
-| `simulation/` | dynamical simulation and calibration code, archives, smoke test and aggregation (see `simulation/PAPER1_MAP.md`) |
+| `code/v2/region_exact.py` | Grid-plus-refinement linear oracle and likelihood calculations |
+| `code/v2/boundary_fit.py` | Direct mixture fits for boundary cases |
+| `code/v2/common.py` | Table reconstruction and Schuman counts |
+| `code/v2/verify_witnesses.py` | Standalone verification of 73 saved mixture witnesses |
+| `code/v2/run_exact.py`, `make_witnesses.py` | Likelihood fits and witness generation |
+| `code/v2/schuman_fit.py`, `check_coding.py` | Published-table correction and coding robustness |
+| `code/v2/order_weight_check.py`, `implied_covariances.py` | Relative-order-weight robustness and implied covariances |
+| `code/v2/disk_check.py`, `jordan_check.py` | Representability and higher-dimensional numerical checks |
+| `code/power_validation.py`, `check_detectability.py` | Power calculations and Monte Carlo checks |
+| `code/make_fig_hull.py`, `make_figs.py` | Current manuscript and supplement figures |
+| `data/region_test_v2/` | Reconstructed tables, empirical outputs, and witnesses |
+| `data/cs_simulation/` | Derived dynamical tables used by figure scripts |
+| `simulation/` | Simulation code, archived outputs, aggregation, and smoke tests |
+| `docs/` | Analysis plans and historical test decisions |
 
-## Reproducing
+## Historical release notes (not current reproduction instructions)
 
-```
-pip install -r requirements.txt
-cd code && python parse_s1.py path/to/S1.pdf && python recover_n.py   # tables and sample sizes
-cd v2 && python run_exact.py && python schuman_fit.py && python check_coding.py && python implied_covariances.py
-cd .. && python make_fig_hull.py && python make_figs.py
-```
+The following notes preserve the development record. Earlier references to figures, Supplemental Sections S2–S4, endpoint arguments, calibration, comparator losses, and rival-offset analyses refer to **earlier manuscript revisions**, not the October 21 paper. Do not use these historical references to locate results in the current supplement, which contains only **S1 (threshold statistic), S2 (projective likelihood and witnesses), and S3 (empirical likelihood-ratio results)**.
 
-`S1.pdf` is Supplementary Information S1 of Dzhafarov, Zhang and Kujala, *Phil. Trans. R. Soc. A* **374**, 20150099 (2016), in the source bundle of arXiv:1504.07422; it is not redistributed here. `parse_s1.py` requires `pdftotext` (poppler). The v1.1 scripts read the reconstructed tables from `data/region_test_v2/tables73_n.csv`, so they run without the PDF.
+### v1.3.2
+
+Documentation only; no code, data, or numerical results changed. README rewritten for the October 21 manuscript, with `simulation/OUTPUT_MAP.md` attribution corrections and release metadata updated. A full rerun on October 21, 2026 (Python 3.13, numpy 2.5, scipy 1.18) reproduced every quantitative statement in the October 21 manuscript and supplement; continuous outputs differed from the archives by at most about 10⁻¹², and all discrete outcomes matched draw for draw.
+
+### v1.3.1
+
+Relative to v1.3 (commit `d039657`), this release corrected the `CITATION.cff` schema field (`cff-version: 1.2.0`; software `version: 1.3.1`) and labeled superseded bootstrap output printed by `simulation/aggregate.py`. No code logic, data, or numerical results changed.
+
+### v1.3 — revision 5
+
+- Introduced `simulation/seed_block_bootstrap.py`, replacing within-dispersion threshold intervals with joint resampling of shared population seeds across dispersions and detectors. **This remains the current method.**
+- Added finite-start checks in `simulation/start_check.py`.
+- Updated `code/power_validation.py` to use quadrature-based population moments for the analytic benchmark.
+- Made `code/v2/verify_witnesses.py` fail if any of the 73 witnesses is missing or invalid.
+- Corrected documentation concerning the 216-cell sweep, sweep range, 12-agent state-update check, solver docstrings, and `diag_g2_readout.py` defaults.
+- **Historical analyses removed from the current paper:** `simulation/calibration_decomposition.py` and `simulation/comparator_scores.py` reproduce a calibration decomposition and five losses from a former Table S1 using `simulation/calibration_records/`. The October 21 supplement has **no Table S1**. These scripts and `verification/rev5_checks.log` remain as development records; they are not required for current reproduction.
+
+### v1.2 — revision 3 (September 25, 2026)
+
+This release added per-dataset feasible-mixture proof files and numerical checks. The saved-witness method remains the basis for the current zero-likelihood-ratio claims. Its older quick-check instructions included `code/v2/endpoint_check.py` and described an endpoint argument in then-Supplement S2. **That endpoint argument is not in the October 21 paper**; `endpoint_check.py` and the old endpoint reference values (−0.0890, −0.1978, −0.3595, and two equal values −0.286239) are retained for historical verification only.
+
+The old workflow also used `code/v2/fit_definedness.py` for threshold bootstrap intervals and referred to Supplemental S4. That bootstrap is **superseded**; use `simulation/seed_block_bootstrap.py` and current Supplemental S1. Earlier calibration and rival-offset checks likewise no longer map to the current supplement.
+
+### v1.1 — earlier submitted-manuscript revision
+
+This release replaced the v1.0 sampled-oracle region test with a grid-plus-local-refinement oracle, adopted the published Schuman abortion table for dataset 72, and added a coding-robustness check. It found Lambda = 0 for the 72 retained datasets and the excluded Rose–Jackson pair. The original scripts and results remain in `code/` and `data/region_test/` as historical records.
+
+**Important correction introduced in v1.2:** v1.1 descriptions of an “exact” oracle and globally “certified” fits overstated the numerical guarantee. The oracle is a grid with local refinement and no global error bound. The current zero results rely instead on explicit feasible-mixture witnesses checked independently by `code/v2/verify_witnesses.py`; nonzero values remain numerical estimates.
 
 ## Licenses
 
-Code: MIT (see `LICENSE`). Derived data and figures: CC BY 4.0. The survey moments are those published by Dzhafarov, Zhang and Kujala (2016) from data assembled by Wang, Solloway, Shiffrin and Busemeyer, *Proc. Natl. Acad. Sci. USA* **111**, 9431 (2014); the abortion-pair counts are from Schuman, Presser and Ludwig, *Public Opin. Q.* **45**, 216 (1981). Cite those works when using `data/`.
+Code: MIT (`LICENSE`). Derived data and figures: CC BY 4.0. The survey moments are published by Dzhafarov, Zhang, and Kujala (2016) from data assembled by Wang, Solloway, Shiffrin, and Busemeyer, *PNAS* **111**, 9431 (2014). Abortion-pair counts are from Schuman, Presser, and Ludwig, *Public Opinion Quarterly* **45**, 216 (1981). Cite the underlying publications when using the derived data.
 
 ## Citation
 
-See `CITATION.cff`.
+See `CITATION.cff` and the Zenodo release v1.3.2 (insert the version-specific DOI after publication).
