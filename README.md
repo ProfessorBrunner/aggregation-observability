@@ -152,7 +152,7 @@ The following notes preserve the development record. Earlier references to figur
 
 ### v1.3.2
 
-Documentation only; no code, data, or numerical results changed. README rewritten for the October 21 manuscript, with `simulation/OUTPUT_MAP.md` attribution corrections and release metadata updated. A full rerun on October 21, 2026 (Python 3.13, numpy 2.5, scipy 1.18) reproduced every quantitative statement in the October 21 manuscript and supplement; continuous outputs differed from the archives by at most about 10⁻¹², and all discrete outcomes matched draw for draw.
+Documentation only; no code, data, or numerical results changed. README rewritten for the October 21 manuscript, with `simulation/OUTPUT_MAP.md` attribution corrections and release metadata updated. A full rerun on October 21, 2026 (Python 3.13, numpy 2.5, scipy 1.18) of the order-weight fits, the 256-draw and 64-draw stochastic experiments, and the power validation reproduced every manuscript value derived from them; continuous outputs differed from the archives by at most 5×10⁻¹², and all discrete outcomes matched draw for draw.
 
 ### v1.3.1
 
@@ -185,4 +185,6 @@ Code: MIT (`LICENSE`). Derived data and figures: CC BY 4.0. The survey moments a
 
 ## Citation
 
-See `CITATION.cff` and the Zenodo release v1.3.2 (insert the version-specific DOI after publication).
+See `CITATION.cff` and the versioned Zenodo archive
+(https://doi.org/10.5281/zenodo.22948241).
+The October 21, 2026 manuscript uses release v1.3.2.
