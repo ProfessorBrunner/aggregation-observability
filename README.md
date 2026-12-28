@@ -4,9 +4,11 @@
 
 Code, derived data, numerical witnesses, and figure-generation scripts for:
 
-> R. J. Brunner, *Which quantum-like constraints survive disorder averaging? Reciprocity and representability in question-order models* (manuscript dated October 21, 2026; prepared for submission to *Physical Review E*).
+> R. J. Brunner, *Which quantum-like constraints survive disorder averaging? Reciprocity and representability in question-order models* (manuscript dated October 21, 2026; revised December 2026 for *Physica A*).
 
 **Current manuscript:** October 21, 2026 (main text and Supplemental Material). **Cited archive:** release v1.3.2. The instructions immediately below refer to this manuscript. Earlier release notes, including references to superseded analyses, are retained under **Historical release notes**.
+
+**Revised manuscript (December 2026, *Physica A*):** cites release v1.3.3, which adds one script, `code/v2/lab_n_sensitivity.py`, and its output `data/region_test_v2/lab_n_sensitivity.csv`. No other code, data, or numerical result changed. The revised manuscript numbers its sections in arabic: Secs. III, IV, V, and VI below are Secs. 3, 4, 5, and 6 there.
 
 ## October 21 reproduction workflow (release v1.3.2)
 
@@ -115,6 +117,7 @@ Figure scripts primarily render **archived derived data**. Successful figure reg
 | Abortion pair, published table and exchanged-moment alternative | Sec. V | `code/v2/schuman_fit.py`; `data/region_test_v2/` |
 | Coding robustness and implied order effects | Sec. V | `code/v2/check_coding.py`; `data/region_test_v2/` |
 | Implied covariances and 62/72 detectable comparisons | Sec. V | `code/v2/implied_covariances.py`; `data/region_test_v2/` |
+| Laboratory sample-size sensitivity: 61/72 detectable, QQ statistics, and Lambda with the two laboratory sizes halved (revised manuscript) | Sec. V.A, V.C | `code/v2/lab_n_sensitivity.py`; `data/region_test_v2/lab_n_sensitivity.csv` |
 | Projective disk, counterexample, and survey radii | Sec. III, Eq. (19), Fig. 1 | `code/v2/disk_check.py`; `code/make_fig_hull.py` |
 | Higher-dimensional projective numerical check | Sec. III, Theorem 4 | `code/v2/jordan_check.py` |
 | Relative order-size robustness: 144 fits | Sec. V.A | `code/v2/order_weight_check.py`; `data/region_test_v2/` |
@@ -138,6 +141,7 @@ Figure scripts primarily render **archived derived data**. Successful figure reg
 | `code/v2/run_exact.py`, `make_witnesses.py` | Likelihood fits and witness generation |
 | `code/v2/schuman_fit.py`, `check_coding.py` | Published-table correction and coding robustness |
 | `code/v2/order_weight_check.py`, `implied_covariances.py` | Relative-order-weight robustness and implied covariances |
+| `code/v2/lab_n_sensitivity.py` | Sensitivity of Sec. V results to the sample size of the two laboratory datasets |
 | `code/v2/disk_check.py`, `jordan_check.py` | Representability and higher-dimensional numerical checks |
 | `code/power_validation.py`, `check_detectability.py` | Power calculations and Monte Carlo checks |
 | `code/make_fig_hull.py`, `make_figs.py` | Current manuscript and supplement figures |
@@ -149,6 +153,10 @@ Figure scripts primarily render **archived derived data**. Successful figure reg
 ## Historical release notes (not current reproduction instructions)
 
 The following notes preserve the development record. Earlier references to figures, Supplemental Sections S2–S4, endpoint arguments, calibration, comparator losses, and rival-offset analyses refer to **earlier manuscript revisions**, not the October 21 paper. Do not use these historical references to locate results in the current supplement, which contains only **S1 (threshold statistic), S2 (projective likelihood and witnesses), and S3 (empirical likelihood-ratio results)**.
+
+### v1.3.3
+
+Adds `code/v2/lab_n_sensitivity.py` and `data/region_test_v2/lab_n_sensitivity.csv` for the revised manuscript (December 2026). The per-order size recovered for the two laboratory datasets (70 and 71) is about 112; their published totals imply about 58. With those two sizes halved, both datasets remain at Lambda = 0, their QQ likelihood-ratio statistics halve (1.49 to 0.74 and 0.70 to 0.35), and the count of individually detectable datasets changes from 62 to 61 of 72 (dataset 71 falls below the critical value 2.638; dataset 70 is below it at either size). Run with `cd code/v2 && python lab_n_sensitivity.py`. No existing code, data, or numerical result changed.
 
 ### v1.3.2
 
@@ -187,4 +195,4 @@ Code: MIT (`LICENSE`). Derived data and figures: CC BY 4.0. The survey moments a
 
 See `CITATION.cff` and the versioned Zenodo archive
 (https://doi.org/10.5281/zenodo.22948241).
-The October 21, 2026 manuscript uses release v1.3.2.
+The October 21, 2026 manuscript uses release v1.3.2. The December 2026 revision uses release v1.3.3.
